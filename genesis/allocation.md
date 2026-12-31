@@ -1,6 +1,6 @@
 # Genesis allocation of VNA
 
-Status: working draft of 2026-12-31. **Decided on 2026-12-31: the table of section 1 is the starting point, and the release rule of lines 3 to 6 is a 12-month cliff followed by 36 months of release (section 4). Nothing else is decided**: for each line, who holds it at genesis, in what form and under what release rule is open. The decisions to take are in [section 6](#6-decisions-to-take).
+Status: working draft of 2026-12-31. **Decided on 2026-12-31: the table of section 1 is the starting point, and the release rule of lines 3 to 6 is a 12-month cliff followed by 36 months of continuous release (section 4). Nothing else is decided**: for each line, who holds it at genesis, in what form and under what release rule is open. The decisions to take are in [section 6](#6-decisions-to-take).
 
 This document is the allocation that the genesis file of the first mainnet will implement. It becomes final when the token issuer signs it. The rules for building the genesis file, and the plan for airdrops and usage incentives, will be separate documents of this folder.
 
@@ -101,20 +101,19 @@ For each line: what is defined, and what is open. "Form at genesis" is a proposa
 
 For lines 3 to 6.
 
-**Decided (2026-12-31).** Nothing is released during the first 12 months. The tokens are then released over the 36 months that follow, starting from zero at the end of the cliff. The release is complete 48 months after the start.
+**Decided (2026-12-31).** Nothing is released during the first 12 months. The tokens are then released over the 36 months that follow, starting from zero at the end of the cliff. The release is continuous: a little becomes available with every block, in a straight line, with no monthly step. It is complete 48 months after the start.
 
 Still to define:
 
-- **Step.** Continuous, or monthly. Continuous is the simplest to implement (see below).
 - **Start.** The genesis, the token launch when it is later, or the delivery to the recipient.
 
 What the node offers for a locked account at genesis:
 
 | Form | Supported by the genesis command | Fits the rule |
 | --- | --- | --- |
-| Release in a straight line between two dates | Yes | Yes, with a continuous step: the first date is the end of the cliff, the second is 36 months later. Before the first date nothing is released |
+| Release in a straight line between two dates | Yes | **Yes: this is the form to use.** The first date is the end of the cliff, the second is 36 months later. Before the first date nothing is released |
 | Release of everything at one date | Yes | No |
-| Release by periods | No: such an account has to be written into the genesis file directly, with its 36 periods | Yes, with a monthly step |
+| Release by periods | No: such an account has to be written into the genesis file directly, with its 36 periods | Not needed: it would serve a monthly step |
 
 No form allows taking tokens back. A locked account cannot pay network fees with locked tokens: a recipient needs a small free amount, or a fee grant.
 
@@ -144,7 +143,7 @@ Locked accounts of recipients appear at genesis only for tokens that are already
 2. Line 4: how it is defined so that it agrees with [NGF-GOV-19], or which of the two changes.
 3. Line 7: a treasury at genesis beside the `council_budget` line, and how it is released.
 4. Line 2: who awards a grant, for which uses, with which limits; and whether the seats of the validators, the operating VNA of the genesis corporations and the first VNA of later networks come from it.
-5. The release rule (section 4): its step and its start. Its duration is decided.
+5. The release rule (section 4): its start. Its duration and its step are decided.
 6. Lines 3 to 5: reserve accounts of the issuer with delivery when due (proposal), or locked accounts of the recipients from genesis.
 7. Line 6: who decides to use it, and what becomes of what is not used.
 8. Airdrops and usage incentives: from which line, if any.
