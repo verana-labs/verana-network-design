@@ -1,6 +1,6 @@
 # Genesis allocation of VNA
 
-Status: working draft of 2026-12-31. **Decided on 2026-12-31: the table of section 1 is the starting point, and the release rule of lines 3 to 6 is a 12-month cliff followed by 36 months of continuous release (section 4). Nothing else is decided**: for each line, who holds it at genesis, in what form and under what release rule is open. The decisions to take are in [section 6](#6-decisions-to-take).
+Status: working draft of 2026-12-31. **Decided on 2026-12-31: the table of section 1 is the starting point, and the release rule of lines 3 to 6 is a 12-month cliff followed by 36 months of continuous release, counted from the token launch (section 4). Nothing else is decided**: for each line, who holds it at genesis, in what form and under what release rule is open. The decisions to take are in [section 6](#6-decisions-to-take).
 
 This document is the allocation that the genesis file of the first mainnet will implement. It becomes final when the token issuer signs it. The rules for building the genesis file, and the plan for airdrops and usage incentives, will be separate documents of this folder.
 
@@ -32,7 +32,7 @@ The whole supply, 1,000,000,000 VNA, is created at genesis and never increased (
 | Under a 12-month cliff, then 36 months | 3, 4, 5, 6 | 49% | 490,000,000 |
 | Released against grants, budgets and milestones | 1b, 2, 7, 8 | 45% | 450,000,000 |
 
-Nothing else is liquid at the token launch, and no line under a cliff can be sold during the first year.
+Nothing else is liquid at the token launch, and no line under a cliff can be sold during the year that follows it.
 
 Three things are not lines of the table and must come from one of them:
 
@@ -76,7 +76,7 @@ For each line: what is defined, and what is open. "Form at genesis" is a proposa
 
 - **Defined**: the share and the release rule.
 - **Proposed form at genesis**: a reserve account of the issuer. The tokens are delivered to each investor, into a locked account, when the instrument of the round gives the right to them, which may be after genesis.
-- **Open**: the date from which the 12 and 36 months are counted (the genesis, the token launch or the delivery); the list and the addresses.
+- **Open**: the list and the addresses.
 
 ### 6. Future Round Reserve (7%)
 
@@ -103,9 +103,9 @@ For lines 3 to 6.
 
 **Decided (2026-12-31).** Nothing is released during the first 12 months. The tokens are then released over the 36 months that follow, starting from zero at the end of the cliff. The release is continuous: a little becomes available with every block, in a straight line, with no monthly step. It is complete 48 months after the start.
 
-Still to define:
+The start is the token launch, for lines 3, 4 and 5: one clock for the team, the founding members and the investors, whatever the date at which each recipient receives its tokens. For line 6 the start is the date at which the reserve is used.
 
-- **Start.** The genesis, the token launch when it is later, or the delivery to the recipient.
+Still to define: the date of the token launch itself, and who declares it. If it is the genesis, the two dates of each lock can be written into the genesis file. If it is later, they are known only then: tokens under the rule stay in reserve accounts until the date is declared (the proposal of section 3), or their locks are created at that date.
 
 What the node offers for a locked account at genesis:
 
@@ -143,7 +143,7 @@ Locked accounts of recipients appear at genesis only for tokens that are already
 2. Line 4: how it is defined so that it agrees with [NGF-GOV-19], or which of the two changes.
 3. Line 7: a treasury at genesis beside the `council_budget` line, and how it is released.
 4. Line 2: who awards a grant, for which uses, with which limits; and whether the seats of the validators, the operating VNA of the genesis corporations and the first VNA of later networks come from it.
-5. The release rule (section 4): its start. Its duration and its step are decided.
+5. The date of the token launch, from which the release rule is counted (section 4), and who declares it.
 6. Lines 3 to 5: reserve accounts of the issuer with delivery when due (proposal), or locked accounts of the recipients from genesis.
 7. Line 6: who decides to use it, and what becomes of what is not used.
 8. Airdrops and usage incentives: from which line, if any.
