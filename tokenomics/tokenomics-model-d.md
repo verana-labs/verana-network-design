@@ -1,6 +1,6 @@
 # Verana Tokenomics — Model D draft.v1
 
-Model D follows Model C draft v2, the model that the VPR specification v5 implements for one network. It differs on one point: it says how the same VNA exists on several networks (§1, §14). Everything else is Model C draft v2, unchanged.
+Model D follows [Model C draft v2](tokenomics-model-c-v2.md), the model that the VPR specification v5 implements for one network. It differs on one point: it says how the same VNA exists on several networks (§1, §14). It also leaves open the topology that Model C draft v2 described, a hub chain and registries. Everything else is Model C draft v2, unchanged.
 
 Two economic units: a transferable native token, **VNA**, and a non-transferable, decaying trust unit, **TU**. Trust is a subscription: TU is minted by spending VNA and loses value at a published rate, so keeping a trust score requires ongoing paid activity. Spent VNA funds the network at cost and pays a hard-capped yield to staked VNA holders; the surplus is burned.
 
