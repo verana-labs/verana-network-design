@@ -4,7 +4,7 @@ Two economic units: a transferable native token, **VNA**, and a non-transferable
 
 ## 1. Units
 
-- **VNA** (`uvna`) — native, transferable, **fixed supply** set at genesis; never minted; burns make supply strictly non-increasing. Carries all real value: fees, rewards, yield, slash replenishment. Native on the **Verana Hub** only; on every registry chain it is the hub-backed IBC voucher of `uvna`, which the VPR spec calls "native denom" in registry-relative form (§14).
+- **VNA** (`uvna`) — native, transferable, **fixed supply** set at genesis; never minted; burns make supply strictly non-increasing. Carries all real value: fees, rewards, yield, slash replenishment. How the same VNA is used on more than one network is not decided (§14).
 - **TU (Trust Unit)** — the only balance held in a trust deposit:
   - **non-transferable** and **non-convertible** (never redeemable → no run risk);
   - **fiat-indexed at mint** — minted at the current USD index value;
@@ -15,7 +15,7 @@ Two economic units: a transferable native token, **VNA**, and a non-transferable
 ## 2. Index and oracle
 
 - `tu_peg_value(t)` — USD value of 1 TU. Set at genesis (e.g. USD 0.01) and **declining deterministically each epoch** by `tu_decay_rate` (protocol schedule, **not** oracle-fed).
-- Oracle: **VNA/USD only** — `ExchangeRate` module, TWAP-fed, `max_deviation_bps`, `min_interval`, governance staleness halt. Seeded at genesis with an enabled VNA/main-fiat rate and an operator authorization; before the token is listed, governance declares the reference price the operator pushes. The **canonical rate lives on the hub**; each registry runs its own exchange-rate module in its own main fiat currency (USD, COP, EUR...), fed by operators that relay the canonical rate crossed with the fiat pair they need (§14).
+- Oracle: **VNA/USD only** — `ExchangeRate` module, TWAP-fed, `max_deviation_bps`, `min_interval`, governance staleness halt. Seeded at genesis with an enabled VNA/main-fiat rate and an operator authorization; before the token is listed, governance declares the reference price the operator pushes. With more than one network, each would run its own exchange-rate module in its own main fiat currency; where the reference rate is then kept depends on the topology (§14).
 - Conversion: `price_tu_in_vna(t) = tu_peg_value(t) / vna_price`.
 
 ## 3. Trust decay (the subscription)
@@ -50,7 +50,7 @@ Each corporation has one trust deposit holding `td.tu`. Trust score = `td.tu` (r
 
 ## 7. Distribution: budgets, capped yield, burn the residual
 
-Two tiers (§14). **Registry tier**: deposit-bound VNA (§6) and network fees enter the registry's pool per epoch; the pool pays item 1 (the registry's validators) and **forwards the remainder to the hub** by IBC; items 2–5 never execute on a registry. **Hub tier**: the hub's distribution account receives the forwarding of every registry plus the hub's own fees and pays, per hub epoch, its own validator budgets (the Council members' nodes), then items 2–5 below. The order and rules of the items are unchanged:
+Deposit-bound VNA (§6) and network fees enter one pool per epoch, paid out in order:
 
 1. **Validators** — USD target per active node (oracle-priced; covers opex), **docked by uptime**. KPI = signed-block ratio per epoch (consensus signing info; objective, no oracle). Full payment at/above `validator_target_uptime`; linear pro-ration down to `validator_min_uptime`; zero below. Docked amounts join the burn residual. Persistent under-performance escalates to the Council's Technical/Validator committee (term review) — separate from payment docking.
 2. **Council treasury** — governance-set USD budget.
@@ -61,8 +61,8 @@ Two tiers (§14). **Registry tier**: deposit-bound VNA (§6) and network fees en
 - Per epoch, the holder payout = min(pool remainder after budgets, Σ per-holder caps); the excess burns.
 - Staking-style reward accounting with a stake-seconds accumulator gives O(1) distribution, makes snapshot gaming impossible (yield follows time-in-bond, bonding just before the boundary earns nothing), and takes bonded VNA off the float behind a 28-day exit — a voluntary lock.
 - The distribution parameters (budgets, uptime thresholds, yield cap, unbonding period, `bonding_enabled`) are changed by governance proposal through the Distribution module's Update Module Parameters message ([MOD-DS-MSG-1]), with bounds (min uptime ≤ target uptime ≤ 1, budgets and yield cap ≥ 0, positive unbonding period; `bonding_enabled` true only once the mechanism is specified and legal review is done, a proposal condition the protocol cannot check). The values in force at a boundary apply to that boundary's payout. **Bonding confers no consensus or governance power**: the chain stays Council-run PoA, one member one vote; bonding is a dedicated mechanism reusing the accumulator, not a delegation to validators — reward accounting only.
-- Epochs with no blocks (chain halt) pay nothing; the pool carries over to the next boundary. A registry whose forwarding transfer cannot be sent (channel closed, relayer absent) keeps the remainder in its pool and forwards later; a registry never burns locally (a burned voucher would leave the escrowed VNA stuck on the hub).
-- Bonding and the holder yield exist **on the hub only**, where VNA is native; registries never implement a yield.
+- Epochs with no blocks (chain halt) pay nothing; the pool carries over to the next boundary.
+- With more than one network, the burn happens on one chain only, the one that holds the supply: the other networks pay their validators and send the remainder of their pool to it. Which chain that is, and where items 2–4 are then paid, depends on the topology (§14).
 - Validators are ordinary holders too: they are **free to bond their own VNA** (e.g. vested grants) and earn the capped, fee-funded, pro-rata yield **on top of** the node budget — additional revenue for aligned members, under exactly the same rules and cap as everyone else (no validator privilege in the yield slice).
 - Structural sell pressure is **bounded by construction**: opex budgets (flat-to-sublinear in volume) plus the capped yield on bonded VNA. Burn is the elastic residual and grows automatically with adoption.
 - Burn is USD-denominated → **self-damping** (price up → fewer VNA burned) and **countercyclical** (price down → more VNA burned).
@@ -132,13 +132,9 @@ A: TBD by Council
 
 A: Pending verification; `bonding_enabled` stays false until then.
 
-5. First registry at launch: a global registry run by the Council, the first national registry, or both (§14, hub spec §17).
+5. Topology: one network, or several networks that use the same VNA; in that case, where the supply sits (the first mainnet or a dedicated hub chain) and whether the first network is a global one run by the Council or a national one (§14).
 
-A: TBD.
-
-6. Hub validator budget versus registry validator budgets when the same Council members run both.
-
-A: TBD by Council.
+A: Not decided.
 
 ## 13. Parameters — genesis vs. governance
 
@@ -171,13 +167,17 @@ A: TBD by Council.
 
 Burn is not a parameter: it is the automatic pool residual after items 1–4 of §7.
 
-**Where each parameter lives (§14).** Hub: `vna_total_supply`, the hub's `main_fiat_currency`, `council_budget`, `foundation_budget`, `vna_holder_max_yield_rate`, `unbonding_period`, `bonding_enabled`, the canonical `ExchangeRate` and its authorizations, plus `hub_gas_price` and `hub_validator_node_budget`. Registry (one set per registry): `tu_peg_value(0)`, `tu_decay_rate`, `trust_deposit_rate`, `validator_node_budget`, uptime thresholds, agent reward rates, `epoch_length`, the registry's `main_fiat_currency`, its own `ExchangeRate` and operators, `network_gas_price`, `max_gas_per_msg_type`. `epoch_length` and `twap_window` exist on both.
+With more than one network, the parameters of the trust unit, of the fees and of the validators are per network; where the supply, the budgets of §7 and the yield parameters live depends on the topology (§14).
 
-## 14. Topology: Verana Hub and registries
+## 14. Topology: one network or several (not decided)
 
-- **One token, one supply, many registries.** The Verana Hub is a minimal Cosmos SDK chain (bank, Council group governance, IBC, the exchange-rate module, a registry list, the hub distribution) that holds the whole VNA supply and the Council's governance. Every VPR deployment is a separate sovereign PoA chain (a **registry**: per country, sector or default scope) that uses VNA through a single ICS-20 channel to the hub. The hub runs no VPR module and hosts no ecosystem; the Council exists as a corporation on every registry and controls that registry's ECS ecosystem. Specification: `verana-hub-spec-draft.md` in this folder.
-- **Why.** The token chain stays small, is audited once and changes rarely, which is what listing, custody and the legal file need; the token launch is decoupled from VPR readiness; registries are peers (no special first chain, no later migration: a country registry starts under Council-member validators and hands over to national validators as a validator-set change); a registry bug cannot reach the supply; per-chain state stays in the band where PoA validators are comfortable (tens of millions of services per registry).
-- **Economics per chain.** Trust units, deposits, slash obligations and gates are per registry and never cross chains. Each registry runs its own main fiat currency, peg value, decay, network gas price and validator budgets. The hub runs the top of the distribution (§7): council and foundation budgets, the holder yield when enabled, and the global burn.
-- **Flows.** Registry pool → its validators → forwarding of the remainder to the hub distribution account (per epoch, IBC) → hub validators, council, foundation, yield, burn. Treasuries are hub accounts and move VNA to a registry when they act there. Users, integrators and sponsors move VNA to a registry with a standard IBC transfer; a sponsored public entity never sees it.
-- **Bootstrap of a registry.** A registry's genesis sets its network gas price to zero (no voucher exists before its hub channel is open); the Council registers and activates it, transfers the initial VNA, and the registry's governance then raises the gas price and seeds its own exchange rate.
-- **Supply accounting.** Circulating VNA = hub balances + per-channel escrows; vouchers on registries are views of the escrow, not supply. A burned voucher would leave the escrow stuck, which is why burns happen on the hub only.
+This document describes the economics of one network: one chain holds the VNA supply, runs the pool of §7 and burns the residual. It is what the VPR specification v5 specifies.
+
+Whether VNA is later used on several networks, each a sovereign chain opened by a decision of the Council, is not decided, and neither is where the supply would then sit. Two requirements are set: every network uses the same VNA, and the total supply stays fixed, so that no network ever creates VNA of its own.
+
+- The options, their comparison and what each asks of the first mainnet: [One VNA supply over several networks](../topology/multi-network-options.md).
+- One of the options written as a specification draft, a dedicated hub chain: [Verana Hub, specification draft 1](../topology/verana-hub-spec-draft.md).
+
+What does not depend on the choice: the two units, the trust decay, the fee pricing, the minting of trust units, the order of the distribution, slashing, the fixed supply and the absence of emission. Trust units, deposits and slash debts would be per network and never cross chains.
+
+What depends on it: on which chain VNA is native and in what form it exists on the others (§1); where the reference rate is kept (§2); on which chain the council and foundation budgets and the yield are paid, and where the burn happens (§7); where each parameter lives (§13).
