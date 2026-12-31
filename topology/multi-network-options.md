@@ -1,6 +1,6 @@
 # One VNA supply over several networks: options
 
-Status: analysis of 2026-12-31. **Nothing in this document is decided.** It lists the ways to use the same VNA on several Verana networks with a fixed total supply, compares them, and says what each asks of the first mainnet. Recommendations are marked as such. The decisions to take are in [section 12](#12-open-decisions).
+Status: analysis of 2026-12-31. **One point is decided: every network uses the same `uvna`, backed one for one by VNA locked on the vault chain** ([section 5.4](#54-the-same-uvna-on-every-network), Model D §1). Everything else is open. The document lists the ways to use the same VNA on several Verana networks with a fixed total supply, compares them, and says what each asks of the first mainnet. Recommendations are marked as such. The decisions to take are in [section 12](#12-open-decisions).
 
 Audience: the node team, the Council's technical committee, counsel for the token file.
 
@@ -59,7 +59,7 @@ Left out: a different token per network (requirement 2), and copying the ledger 
 
 Options 4, 5 and 7 are one inventory model, described in section 5. They differ only in where the vault sits (sections 6 to 9). Option 10 could be added later for a network that wants no crypto-asset on its chain.
 
-**Recommendation: one vault (options 4, 5 or 7).** It is the only family in which the total is read on one chain, the loss from a compromised network is bounded by construction, and VNA moves freely between networks.
+**Recommendation: one vault (options 4, 5 or 7).** The decision of section 5.4 places the design in this family. It is the only family in which the total is read on one chain, the loss from a compromised network is bounded by construction, and VNA moves freely between networks.
 
 ## 5. The inventory model with one vault
 
@@ -95,9 +95,9 @@ The rate limiter that ships with ibc-go is not enough for rule 2: its limits are
 
 ### 5.4 The same `uvna` on every network
 
-With plain IBC, VNA arrives on a network as a voucher named `ibc/<hash>`, a name that differs on every network. The [hub draft](verana-hub-spec-draft.md) does this.
+With plain IBC, VNA arrives on a network as a voucher named `ibc/<hash>`, a name that differs on every network. The [hub draft](verana-hub-spec-draft.md), written before this decision, does this.
 
-**Proposal: each network issues its own `uvna` against the voucher.** The network holds the voucher and issues `uvna` one for one; on the way back it destroys the `uvna` and returns the voucher. Cronos does this with CRO (section 13). The VPR modules, the wallets, the frontends and the exchanges then see the same `uvna` on every network, and nothing in the VPR specification has to be written in terms of a voucher. The module that does the conversion is the only place of a network that can issue `uvna`, and only against a voucher of the vault chain.
+**Decided (2026-12-31): each network issues its own `uvna` against the voucher.** The network holds the voucher and issues `uvna` one for one; on the way back it destroys the `uvna` and returns the voucher. Cronos does this with CRO (section 13). The VPR modules, the wallets, the frontends and the exchanges then see the same `uvna` on every network, and nothing in the VPR specification has to be written in terms of a voucher. The module that does the conversion is the only place of a network that can issue `uvna`, and only against a voucher of the vault chain.
 
 ### 5.5 Starting a network
 
@@ -242,16 +242,19 @@ A corporation has no account of its own on the vault chain. To deposit at an exc
 
 ## 12. Open decisions
 
-1. Adopt the one-vault rule (section 5.1), whatever the place of the vault.
+Decided on 2026-12-31: every network uses the same `uvna`, backed one for one by VNA locked on the vault chain (section 5.4).
+
+Open:
+
+1. The list of networks kept by the Council and the maximum per network (rule 2 of section 5.1). Rules 1, 3, 4 and 5 follow from the decision above.
 2. Is the first mainnet a global network run by the Council, or a national one? It settles most of section 6.
 3. The hub: from the start, or when a second network is approved (section 6.4).
 4. The permanent identifier and the address prefix of the first network, and the prefix kept for a possible hub.
 5. Close IBC transfers at the genesis of the first mainnet (section 7.1).
-6. The same `uvna` on every network, or the plain voucher (section 5.4).
-7. How a network starts: paired genesis or empty start (section 5.5), and from which allocation its first VNA comes.
-8. Who bears the loss when a network is compromised (rule 6 of section 5.1).
-9. The Council of the vault chain and the governance of a sovereign network: who sits where, and what the Council decides for a network beyond its entry in the list.
-10. On which chain the council and foundation budgets and the yield are paid once there are several networks.
+6. How a network starts: paired genesis or empty start (section 5.5), and from which allocation its first VNA comes.
+7. Who bears the loss when a network is compromised (rule 6 of section 5.1).
+8. The Council of the vault chain and the governance of a sovereign network: who sits where, and what the Council decides for a network beyond its entry in the list.
+9. On which chain the council and foundation budgets and the yield are paid once there are several networks.
 
 ## 13. Precedents and sources
 
@@ -260,4 +263,4 @@ A corporation has no account of its own on the vault chain. To deposit at an exc
 - **A fixed supply reopened by a vote.** In March 2025 the Cronos chain voted to issue again 70 billion CRO burned in 2021: [The Block](https://www.theblock.co/news/business/2025-03-18-cronos-blockchain-to-reissue-70-billion-burned-tokens-from-2021-as-controversial-vote-gets-approved-346717). This is the reason for the governance gap of section 11.
 - **A forwarding address.** Noble's forwarding module registers an address whose incoming tokens are sent on over IBC, with a fallback address: [noble-assets/forwarding](https://github.com/noble-assets/forwarding). Its licence (BUSL-1.1) does not allow reuse: the idea can be taken, not the code.
 - **ibc-go v11.2.0**: [locking and release per connection](https://github.com/cosmos/ibc-go/blob/v11.2.0/modules/apps/transfer/keeper/relay.go), [the rate limiter](https://github.com/cosmos/ibc-go/blob/v11.2.0/modules/apps/rate-limiting/keeper/flow.go#L14-L16).
-- **Verana**: [VPR specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/), [Verifiable Trust specification](https://verana-labs.github.io/verifiable-trust-spec/), [network governance framework](https://github.com/verana-labs/verana-council-gov/blob/main/network-gf/network-governance-framework.md), [verana-node](https://github.com/verana-labs/verana-node), [hub draft](verana-hub-spec-draft.md), [Model C tokenomics](../tokenomics/tokenomics-model-c-v2.md).
+- **Verana**: [VPR specification](https://verana-labs.github.io/verifiable-trust-vpr-spec/), [Verifiable Trust specification](https://verana-labs.github.io/verifiable-trust-spec/), [network governance framework](https://github.com/verana-labs/verana-council-gov/blob/main/network-gf/network-governance-framework.md), [verana-node](https://github.com/verana-labs/verana-node), [hub draft](verana-hub-spec-draft.md), [Model D tokenomics](../tokenomics/tokenomics-model-d.md).

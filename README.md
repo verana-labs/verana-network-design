@@ -8,8 +8,8 @@ These are design documents. The normative rules of a registry are in the [Verifi
 
 | Document | What it is | Status |
 | --- | --- | --- |
-| [tokenomics/tokenomics-model-c-v2.md](tokenomics/tokenomics-model-c-v2.md) | Model C: VNA, the trust unit and its decay, fees, the distribution, slashing, parameters | Draft v2. The VPR specification v5 implements it for one network |
-| [topology/multi-network-options.md](topology/multi-network-options.md) | The ways to use the same VNA on several networks with a fixed supply, compared; what each asks of the first mainnet | Analysis. Nothing decided |
+| [tokenomics/tokenomics-model-d.md](tokenomics/tokenomics-model-d.md) | Model D: VNA, the trust unit and its decay, fees, the distribution, slashing, parameters, and the same `uvna` on every network | Draft v1. It is Model C draft v2, which the VPR specification v5 implements for one network, with the rule for several networks |
+| [topology/multi-network-options.md](topology/multi-network-options.md) | The ways to use the same VNA on several networks with a fixed supply, compared; what each asks of the first mainnet | Analysis. One point decided (the same `uvna` on every network), the rest open |
 | [topology/verana-hub-spec-draft.md](topology/verana-hub-spec-draft.md) | One of the options, a dedicated hub chain, written as a specification | Draft 1. Not decided |
 
 ## Contributing

@@ -1,11 +1,11 @@
 # Verana Hub — Specification draft 1
 
-Status: draft 1 of 2026-10-20. **Not decided.** This document writes one option as a specification, the dedicated hub chain: option 5 of [One VNA supply over several networks](multi-network-options.md), which compares it with the others. Companion of the Verifiable Public Registry (VPR) specification v5 and of [Verana Tokenomics, Model C draft v2](../tokenomics/tokenomics-model-c-v2.md). Audience: the node team, the Council's technical committee, counsel for the token file. Requirement ids `[HUB-*]` are provisional.
+Status: draft 1 of 2026-10-20. **Not decided.** This document writes one option as a specification, the dedicated hub chain: option 5 of [One VNA supply over several networks](multi-network-options.md), which compares it with the others. Companion of the Verifiable Public Registry (VPR) specification v5 and of [Verana Tokenomics, Model D](../tokenomics/tokenomics-model-d.md). Audience: the node team, the Council's technical committee, counsel for the token file. Requirement ids `[HUB-*]` are provisional.
 
 Three things to know before reading it:
 
 - It was written before the VPR specification v5 was merged and has not been aligned with the merged text. In v5 the council is a group of corporations of the registry ([GOV-1]); a hub that hosts no corporation needs another rule than the one of section 6.
-- On a registry it uses the plain IBC voucher of `uvna` (`ibc/<hash>`). The options document proposes that each network issues its own `uvna`, backed one for one by the VNA locked for it (section 5 there).
+- On a registry it uses the plain IBC voucher of `uvna` (`ibc/<hash>`). Since then it is decided (2026-12-31, Model D §1) that each network issues its own `uvna`, backed one for one by the VNA locked for it: the draft has to follow wherever it names the voucher.
 - It sets no maximum on the VNA a registry may hold. The options document proposes one per network, decided by the Council.
 
 ## 1. Purpose
@@ -105,9 +105,9 @@ Registry tier (VPR specification, Distribution section, amended):
 
 Hub tier:
 
-- `[HUB-DIST-3]` The hub's distribution account receives forwarding from every registry, the hub's own network fees, and nothing else. At each hub epoch boundary it pays, in order: (1) hub validator budgets docked by uptime (the Council members' nodes, `hub_validator_node_budget` in main fiat currency); (2) the council budget; (3) the foundation budget; (4) the yield to bonded holders, capped per the Model C rules, only while `bonding_enabled` is true; (5) the residual is moved to the burn account and burned. Amounts are converted at the canonical rate; if no valid rate is available the payout is skipped and retried, the index of the hub epoch never pausing.
+- `[HUB-DIST-3]` The hub's distribution account receives forwarding from every registry, the hub's own network fees, and nothing else. At each hub epoch boundary it pays, in order: (1) hub validator budgets docked by uptime (the Council members' nodes, `hub_validator_node_budget` in main fiat currency); (2) the council budget; (3) the foundation budget; (4) the yield to bonded holders, capped per the Model D rules, only while `bonding_enabled` is true; (5) the residual is moved to the burn account and burned. Amounts are converted at the canonical rate; if no valid rate is available the payout is skipped and retried, the index of the hub epoch never pausing.
 - `[HUB-DIST-4]` Bonding, when enabled, exists on the hub only: VNA is native there, the staking-style accumulator applies, and registries never implement a yield. Bonding confers no consensus or governance power on the hub either.
-- `[HUB-DIST-5]` The burn is global and self-damping as in Model C: budgets are fiat-denominated, the residual grows with usage across all registries, fewer tokens burn when the price rises.
+- `[HUB-DIST-5]` The burn is global and self-damping as in Model D: budgets are fiat-denominated, the residual grows with usage across all registries, fewer tokens burn when the price rises.
 - `[HUB-DIST-6]` Bootstrap: while forwarding is below the hub budgets, the shortfall is covered by treasuries or vesting grants, never by emission. A registry's pool below its validator budgets is covered the same way on that registry.
 
 Treasury flows: council and foundation treasuries are hub accounts; they move VNA to registries when they need to act there (for example to fund the Council's corporation on a registry) by ordinary IBC transfer.

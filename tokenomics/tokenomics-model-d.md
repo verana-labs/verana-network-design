@@ -1,10 +1,12 @@
-# Verana Tokenomics — Model C draft.v2
+# Verana Tokenomics — Model D draft.v1
+
+Model D follows Model C draft v2, the model that the VPR specification v5 implements for one network. It differs on one point: it says how the same VNA exists on several networks (§1, §14). Everything else is Model C draft v2, unchanged.
 
 Two economic units: a transferable native token, **VNA**, and a non-transferable, decaying trust unit, **TU**. Trust is a subscription: TU is minted by spending VNA and loses value at a published rate, so keeping a trust score requires ongoing paid activity. Spent VNA funds the network at cost and pays a hard-capped yield to staked VNA holders; the surplus is burned.
 
 ## 1. Units
 
-- **VNA** (`uvna`) — native, transferable, **fixed supply** set at genesis; never minted; burns make supply strictly non-increasing. Carries all real value: fees, rewards, yield, slash replenishment. How the same VNA is used on more than one network is not decided (§14).
+- **VNA** (`uvna`) — native, transferable, **fixed supply** set at genesis; never minted; burns make supply strictly non-increasing. Carries all real value: fees, rewards, yield, slash replenishment. **The same `uvna` on every network**: the supply is created once, on one chain, the vault chain; on any other network `uvna` is issued one for one against VNA locked for that network on the vault chain, and destroyed when it goes back. No network creates VNA of its own. Which chain is the vault chain is not decided (§14).
 - **TU (Trust Unit)** — the only balance held in a trust deposit:
   - **non-transferable** and **non-convertible** (never redeemable → no run risk);
   - **fiat-indexed at mint** — minted at the current USD index value;
@@ -62,7 +64,7 @@ Deposit-bound VNA (§6) and network fees enter one pool per epoch, paid out in o
 - Staking-style reward accounting with a stake-seconds accumulator gives O(1) distribution, makes snapshot gaming impossible (yield follows time-in-bond, bonding just before the boundary earns nothing), and takes bonded VNA off the float behind a 28-day exit — a voluntary lock.
 - The distribution parameters (budgets, uptime thresholds, yield cap, unbonding period, `bonding_enabled`) are changed by governance proposal through the Distribution module's Update Module Parameters message ([MOD-DS-MSG-1]), with bounds (min uptime ≤ target uptime ≤ 1, budgets and yield cap ≥ 0, positive unbonding period; `bonding_enabled` true only once the mechanism is specified and legal review is done, a proposal condition the protocol cannot check). The values in force at a boundary apply to that boundary's payout. **Bonding confers no consensus or governance power**: the chain stays Council-run PoA, one member one vote; bonding is a dedicated mechanism reusing the accumulator, not a delegation to validators — reward accounting only.
 - Epochs with no blocks (chain halt) pay nothing; the pool carries over to the next boundary.
-- With more than one network, the burn happens on one chain only, the one that holds the supply: the other networks pay their validators and send the remainder of their pool to it. Which chain that is, and where items 2–4 are then paid, depends on the topology (§14).
+- With more than one network, the burn happens on one chain only, the vault chain (§1): a `uvna` destroyed elsewhere would leave its VNA locked for ever, so the other networks pay their validators and send the remainder of their pool to it. Which chain that is, and where items 2–4 are then paid, depends on the topology (§14).
 - Validators are ordinary holders too: they are **free to bond their own VNA** (e.g. vested grants) and earn the capped, fee-funded, pro-rata yield **on top of** the node budget — additional revenue for aligned members, under exactly the same rules and cap as everyone else (no validator privilege in the yield slice).
 - Structural sell pressure is **bounded by construction**: opex budgets (flat-to-sublinear in volume) plus the capped yield on bonded VNA. Burn is the elastic residual and grows automatically with adoption.
 - Burn is USD-denominated → **self-damping** (price up → fewer VNA burned) and **countercyclical** (price down → more VNA burned).
@@ -132,9 +134,9 @@ A: TBD by Council
 
 A: Pending verification; `bonding_enabled` stays false until then.
 
-5. Topology: one network, or several networks that use the same VNA; in that case, where the supply sits (the first mainnet or a dedicated hub chain) and whether the first network is a global one run by the Council or a national one (§14).
+5. Topology: with several networks, which chain is the vault chain (the first mainnet or a dedicated hub chain), and whether the first network is a global one run by the Council or a national one (§14).
 
-A: Not decided.
+A: Not decided. That every network uses the same `uvna`, backed one for one, is decided (§1).
 
 ## 13. Parameters — genesis vs. governance
 
@@ -169,15 +171,17 @@ Burn is not a parameter: it is the automatic pool residual after items 1–4 of 
 
 With more than one network, the parameters of the trust unit, of the fees and of the validators are per network; where the supply, the budgets of §7 and the yield parameters live depends on the topology (§14).
 
-## 14. Topology: one network or several (not decided)
+## 14. Several networks: one `uvna`, one vault chain
 
-This document describes the economics of one network: one chain holds the VNA supply, runs the pool of §7 and burns the residual. It is what the VPR specification v5 specifies.
+Sections 2 to 13 describe the economics of one network: one chain holds the VNA supply, runs the pool of §7 and burns the residual. It is what the VPR specification v5 specifies.
 
-Whether VNA is later used on several networks, each a sovereign chain opened by a decision of the Council, is not decided, and neither is where the supply would then sit. Two requirements are set: every network uses the same VNA, and the total supply stays fixed, so that no network ever creates VNA of its own.
+**Decided (2026-12-31).** When VNA is used on several networks, each a sovereign chain opened by a decision of the Council, every network uses the same `uvna`. The whole supply exists on one chain, the vault chain. On any other network `uvna` is backed: issued one for one against VNA locked for that network on the vault chain, and destroyed when it goes back. It is never a voucher under another name, and never created by the network itself. The total supply is read on the vault chain, and opening a network does not change it.
+
+**Not decided.** Which chain is the vault chain: the first mainnet, or a dedicated hub chain that runs no registry. And the other rules of the inventory: the list of networks kept by the Council with a maximum per network, and who bears the loss when a network is compromised.
 
 - The options, their comparison and what each asks of the first mainnet: [One VNA supply over several networks](../topology/multi-network-options.md).
-- One of the options written as a specification draft, a dedicated hub chain: [Verana Hub, specification draft 1](../topology/verana-hub-spec-draft.md).
+- The hub chain written as a specification draft: [Verana Hub, specification draft 1](../topology/verana-hub-spec-draft.md).
 
-What does not depend on the choice: the two units, the trust decay, the fee pricing, the minting of trust units, the order of the distribution, slashing, the fixed supply and the absence of emission. Trust units, deposits and slash debts would be per network and never cross chains.
+What does not depend on these choices: the two units, the trust decay, the fee pricing, the minting of trust units, the order of the distribution, slashing, the fixed supply and the absence of emission. Trust units, deposits and slash debts are per network and never cross chains.
 
-What depends on it: on which chain VNA is native and in what form it exists on the others (§1); where the reference rate is kept (§2); on which chain the council and foundation budgets and the yield are paid, and where the burn happens (§7); where each parameter lives (§13).
+What depends on them: where the reference rate is kept (§2); on which chain the council and foundation budgets and the yield are paid (§7); where each parameter lives (§13).
