@@ -1,6 +1,12 @@
 # Verana Hub — Specification draft 1
 
-Status: internal draft, 2026-10-20. Companion of the Verifiable Public Registry (VPR) specification v5 and of *Verana Tokenomics — Model C draft.v2* (§14). Audience: the node team, the Council's technical committee, counsel for the token file. Requirement ids `[HUB-*]` are provisional.
+Status: draft 1 of 2026-10-20. **Not decided.** This document writes one option as a specification, the dedicated hub chain: option 5 of [One VNA supply over several networks](multi-network-options.md), which compares it with the others. Companion of the Verifiable Public Registry (VPR) specification v5 and of [Verana Tokenomics, Model C draft v2](../tokenomics/tokenomics-model-c-v2.md). Audience: the node team, the Council's technical committee, counsel for the token file. Requirement ids `[HUB-*]` are provisional.
+
+Three things to know before reading it:
+
+- It was written before the VPR specification v5 was merged and has not been aligned with the merged text. In v5 the council is a group of corporations of the registry ([GOV-1]); a hub that hosts no corporation needs another rule than the one of section 6.
+- On a registry it uses the plain IBC voucher of `uvna` (`ibc/<hash>`). The options document proposes that each network issues its own `uvna`, backed one for one by the VNA locked for it (section 5 there).
+- It sets no maximum on the VNA a registry may hold. The options document proposes one per network, decided by the Council.
 
 ## 1. Purpose
 
